@@ -10,7 +10,7 @@ export function RequireAuth({ children }) {
 export function RequireAdmin({ children }) {
   const { user } = useAuth();
   if (!user) return <Navigate to="/login" replace />;
-  if (user.role !== 'ADMIN') return <Navigate to="/" replace />;
+  if (user.role !== 'ADMIN') return <Navigate to="/store" replace />;
   return children;
 }
 

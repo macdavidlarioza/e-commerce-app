@@ -25,6 +25,7 @@ export default function LandingPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [scrolled, setScrolled] = useState(false);
+  const [imgLoaded, setImgLoaded] = useState(false);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -42,16 +43,19 @@ export default function LandingPage() {
       <Navbar />
 
       {/* ── Hero ── */}
-      <section style={{ position: 'relative', height: 'calc(100svh - 56px)', overflow: 'hidden' }}>
+      <section style={{ position: 'relative', height: 'calc(100svh - 56px)', overflow: 'hidden', backgroundColor: '#2a2a2a' }}>
 
         {/* Background image */}
         <img
           src={HERO_IMAGE}
           alt="macbid hero"
+          onLoad={() => setImgLoaded(true)}
           style={{
             position: 'absolute', inset: 0,
             width: '100%', height: '100%',
             objectFit: 'cover', objectPosition: 'center 20%',
+            opacity: imgLoaded ? 1 : 0,
+            transition: 'opacity 0.6s ease',
           }}
         />
 

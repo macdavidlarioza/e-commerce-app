@@ -10,9 +10,15 @@ import AdminDashboardPage from './pages/admin/AdminDashboardPage';
 import AdminCategoriesPage from './pages/admin/AdminCategoriesPage';
 import AdminProductsPage from './pages/admin/AdminProductsPage';
 import ProfilePage from './pages/customer/ProfilePage';
+import CheckoutPage from './pages/customer/CheckoutPage';
+import PaymentPage from './pages/customer/PaymentPage';
+import OrderSuccessPage from './pages/customer/OrderSuccessPage';
 
 export default function App() {
   const { user } = useAuth();
+
+  // Smart fallback: unknown routes go to the right place per role
+  const fallback = !user ? '/' : user.role === 'ADMIN' ? '/admin' : '/store';
 
   return (
     <Routes>
@@ -21,39 +27,45 @@ export default function App() {
         element={user ? <Navigate to={user.role === 'ADMIN' ? '/admin' : '/store'} replace /> : <AuthPage />}
       />
 
-      {/* Landing page — public, no login required */}
+      {/* Public landing page */}
       <Route path="/" element={<LandingPage />} />
 
-      {/* Storefront — requires login */}
+      {/* Customer routes */}
       <Route path="/store" element={
         <RequireCustomer><StorefrontPage /></RequireCustomer>
       } />
-
       <Route path="/products/:slug" element={
         <RequireCustomer><ProductDetailPage /></RequireCustomer>
       } />
-
       <Route path="/cart" element={
         <RequireCustomer><CartPage /></RequireCustomer>
       } />
-
+      <Route path="/checkout" element={
+        <RequireCustomer><CheckoutPage /></RequireCustomer>
+      } />
+      <Route path="/checkout/payment" element={
+        <RequireCustomer><PaymentPage /></RequireCustomer>
+      } />
+      <Route path="/order-success" element={
+        <RequireCustomer><OrderSuccessPage /></RequireCustomer>
+      } />
       <Route path="/profile" element={
         <RequireCustomer><ProfilePage /></RequireCustomer>
       } />
 
+      {/* Admin routes */}
       <Route path="/admin" element={
         <RequireAdmin><AdminDashboardPage /></RequireAdmin>
       } />
-
       <Route path="/admin/categories" element={
         <RequireAdmin><AdminCategoriesPage /></RequireAdmin>
       } />
-
       <Route path="/admin/products" element={
         <RequireAdmin><AdminProductsPage /></RequireAdmin>
       } />
 
-      <Route path="*" element={<Navigate to="/" replace />} />
+      {/* Catch-all — smart redirect based on role */}
+      <Route path="*" element={<Navigate to={fallback} replace />} />
     </Routes>
   );
 }
