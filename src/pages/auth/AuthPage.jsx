@@ -37,29 +37,50 @@ export default function AuthPage() {
   const handleChange = (e) => setFormData({ ...formData, [e.target.name]: e.target.value });
 
   const handleSubmit = async (e) => {
-    e.preventDefault();
-    setError('');
-    setLoading(true);
+  e.preventDefault();
+  setError('');
+  setLoading(true);
 
-    try {
-      if (isLogin) {
-        const res = await api.post('/auth/login', { email: formData.email, password: formData.password });
-        const token = res.data.access_token;
-        const payload = JSON.parse(atob(token.split('.')[1]));
-        const userData = { id: payload.sub, email: payload.email, role: payload.role };
-        login(token, userData);
-        navigate(userData.role === 'ADMIN' ? '/admin' : '/store');
-      } else {
-        await api.post('/auth/register', formData);
-        setIsLogin(true);
-        alert('Account created! Please log in.');
+  try {
+    if (isLogin) {
+      const res = await api.post('/auth/login', {
+        identifier: formData.email,
+        password: formData.password,
+      });
+      const token = res.data.access_token;
+      const userData = res.data.user;
+      login(token, userData);
+      navigate(userData.role === 'ADMIN' ? '/admin' : '/store');
+    } else {
+      const res = await api.post('/auth/register', formData);
+      if (res.data.requiresVerification) {
+        navigate('/verify-otp', { state: { email: formData.email } });
       }
-    } catch (err) {
-      setError(err.response?.data?.message || 'Something went wrong.');
-    } finally {
-      setLoading(false);
     }
-  };
+  } catch (err) {
+    // Check if the error is because the account is unverified
+    try {
+      const parsed = JSON.parse(err.response?.data?.message);
+      if (parsed.requiresVerification) {
+        navigate('/verify-otp', { state: { email: parsed.email } });
+        return;
+      }
+    } catch (_) {}
+    setError(err.response?.data?.message || 'Something went wrong.');
+  } finally {
+    setLoading(false);
+  }
+};
+
+const validatePassword = (password) => {
+  const rules = [
+    { test: password.length >= 8, text: 'At least 8 characters' },
+    { test: /[A-Z]/.test(password), text: 'At least 1 uppercase letter' },
+    { test: /[0-9]/.test(password), text: 'At least 1 number' },
+    { test: /[^A-Za-z0-9]/.test(password), text: 'At least 1 special character' },
+  ];
+  return rules;
+};
 
   return (
     <div style={{
@@ -125,8 +146,17 @@ export default function AuthPage() {
             )}
 
             <div>
-              <label style={labelStyle}>Email</label>
-              <input style={inputStyle} type="email" name="email" value={formData.email} onChange={handleChange} required
+              <label style={labelStyle}>
+                {isLogin ? 'Email or Username' : 'Email'}
+              </label>
+              <input
+                style={inputStyle}
+                type={isLogin ? 'text' : 'email'}
+                name="email"
+                value={formData.email}
+                onChange={handleChange}
+                required
+                placeholder={isLogin ? 'Enter email or username' : ''}
                 onFocus={e => e.target.style.borderColor = '#323232'}
                 onBlur={e => e.target.style.borderColor = '#C8C8B4'}
               />
@@ -138,11 +168,32 @@ export default function AuthPage() {
                 onFocus={e => e.target.style.borderColor = '#323232'}
                 onBlur={e => e.target.style.borderColor = '#C8C8B4'}
               />
+              {/* Password rules — only show on register */}
+              {!isLogin && formData.password && (
+                <div style={{ marginTop: '8px', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                  {validatePassword(formData.password).map((rule, i) => (
+                    <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                      <span style={{
+                        fontSize: '11px',
+                        color: rule.test ? '#2A6B3C' : '#8B2020',
+                      }}>
+                        {rule.test ? '✓' : '✕'}
+                      </span>
+                      <span style={{
+                        fontSize: '11px',
+                        color: rule.test ? '#2A6B3C' : '#8B2020',
+                      }}>
+                        {rule.text}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
 
             <button
               type="submit"
-              disabled={loading}
+              disabled={loading || (!isLogin && validatePassword(formData.password).some(r => !r.test))}
               style={{
                 backgroundColor: '#323232',
                 color: '#DDDDCC',
@@ -152,8 +203,8 @@ export default function AuthPage() {
                 fontWeight: '600',
                 letterSpacing: '0.08em',
                 textTransform: 'uppercase',
-                cursor: loading ? 'not-allowed' : 'pointer',
-                opacity: loading ? 0.6 : 1,
+                cursor: (loading || (!isLogin && validatePassword(formData.password).some(r => !r.test))) ? 'not-allowed' : 'pointer',
+                opacity: (loading || (!isLogin && validatePassword(formData.password).some(r => !r.test))) ? 0.6 : 1,
                 transition: 'background-color 0.2s',
                 fontFamily: 'inherit',
                 marginTop: '4px',

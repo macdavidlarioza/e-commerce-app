@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import Navbar from '../../components/Navbar';
 import api from '../../api/axios';
 import { useCart } from '../../context/CartContext';
+import ConfirmModal from '../../components/ConfirmModal';
 
 export default function CartPage() {
   const [cart, setCart] = useState(null);
@@ -10,6 +11,7 @@ export default function CartPage() {
   const [selectedIds, setSelectedIds] = useState(new Set());
   const navigate = useNavigate();
   const { fetchCartCount } = useCart();
+  const [removeModal, setRemoveModal] = useState({ open: false, itemId: null });
 
   const fetchCart = async () => {
     try {
@@ -37,21 +39,20 @@ export default function CartPage() {
     }
   };
 
-  const handleRemove = async (itemId) => {
+  const handleRemove = async () => {
     try {
-      await api.delete(`/cart/${itemId}`);
-      // Also remove from selected
+      await api.delete(`/cart/${removeModal.itemId}`);
       setSelectedIds(prev => {
         const next = new Set(prev);
-        next.delete(itemId);
+        next.delete(removeModal.itemId);
         return next;
       });
+      setRemoveModal({ open: false, itemId: null });
       fetchCart();
     } catch (err) {
       alert('Failed to remove item.');
     }
   };
-
   // Selection handlers
   const handleToggleItem = (itemId) => {
     setSelectedIds(prev => {
@@ -279,7 +280,7 @@ export default function CartPage() {
 
                   {/* Remove */}
                   <button
-                    onClick={() => handleRemove(item.id)}
+                    onClick={() => setRemoveModal({ open: true, itemId: item.id })}
                     style={{
                       background: 'none', border: 'none', color: '#9B9B8A',
                       cursor: 'pointer', fontSize: '16px', marginLeft: '4px', flexShrink: 0,
@@ -376,6 +377,16 @@ export default function CartPage() {
           </div>
         )}
       </div>
+      <ConfirmModal
+        isOpen={removeModal.open}
+        title="Remove Item"
+        message="Are you sure you want to remove this item from your cart?"
+        confirmLabel="Remove"
+        cancelLabel="Keep"
+        danger={true}
+        onConfirm={handleRemove}
+        onCancel={() => setRemoveModal({ open: false, itemId: null })}
+      />
     </div>
   );
 }

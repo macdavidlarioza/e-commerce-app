@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import AdminLayout from '../../components/AdminLayout';
 import api from '../../api/axios';
 import { uploadImage } from '../../api/cloudinary';
+import ConfirmModal from '../../components/ConfirmModal';
 
 const emptyVariant = { sku: '', name: '', price: '', stock: '' };
 const emptyForm = {
@@ -50,6 +51,7 @@ export default function AdminProductsPage() {
   const [editSubmitting, setEditSubmitting] = useState(false);
   const [editError, setEditError] = useState('');
   const [editVariants, setEditVariants] = useState([]);
+  const [deleteModal, setDeleteModal] = useState({ open: false, productId: null, productName: '' });
 
   const fetchData = async () => {
     try {
@@ -121,12 +123,14 @@ export default function AdminProductsPage() {
     }
   };
 
-  const handleDelete = async (id) => {
-    if (!confirm('Are you sure you want to delete this product?')) return;
+  const handleDelete = async () => {
     try {
-      await api.delete(`/products/${id}`);
-      fetchData();
-    } catch (err) { alert('Failed to delete product.'); }
+      await api.delete(`/products/${deleteModal.productId}`);
+      setDeleteModal({ open: false, productId: null, productName: '' });
+      fetchProducts();
+    } catch (err) {
+      alert('Failed to delete product.');
+    }
   };
 
   const handleToggleActive = async (product) => {
@@ -419,7 +423,7 @@ export default function AdminProductsPage() {
                             style={{ background: 'none', border: 'none', color: '#6B6B5A', fontSize: '13px', cursor: 'pointer', fontFamily: 'inherit', whiteSpace: 'nowrap' }}
                             onMouseEnter={e => e.target.style.color = '#323232'}
                             onMouseLeave={e => e.target.style.color = '#6B6B5A'}>Edit</button>
-                          <button onClick={() => handleDelete(product.id)}
+                          <button onClick={() => setDeleteModal({ open: true, productId: product.id, productName: product.name })}
                             style={{ background: 'none', border: 'none', color: '#9B9B8A', fontSize: '13px', cursor: 'pointer', fontFamily: 'inherit', whiteSpace: 'nowrap' }}
                             onMouseEnter={e => e.target.style.color = '#8B2020'}
                             onMouseLeave={e => e.target.style.color = '#9B9B8A'}>Delete</button>
@@ -589,6 +593,16 @@ export default function AdminProductsPage() {
           </div>
         </div>
       )}
+      <ConfirmModal
+        isOpen={deleteModal.open}
+        title="Delete Product"
+        message={`Are you sure you want to delete "${deleteModal.productName}"? This cannot be undone.`}
+        confirmLabel="Delete"
+        cancelLabel="Cancel"
+        danger={true}
+        onConfirm={handleDelete}
+        onCancel={() => setDeleteModal({ open: false, productId: null, productName: '' })}
+      />
     </AdminLayout>
   );
 }

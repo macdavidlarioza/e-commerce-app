@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import ConfirmModal from './ConfirmModal';
 
 const navItems = [
   { to: '/admin', label: 'Dashboard', exact: true },
+  { to: '/admin/orders', label: 'Orders' },
   { to: '/admin/products', label: 'Products' },
   { to: '/admin/categories', label: 'Categories' },
 ];
@@ -13,8 +15,10 @@ export default function AdminLayout({ children }) {
   const navigate = useNavigate();
   const location = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [logoutModal, setLogoutModal] = useState(false);
 
-  const handleLogout = () => {
+  const handleLogout = () => setLogoutModal(true);
+  const confirmLogout = () => {
     logout();
     navigate('/login');
   };
@@ -151,6 +155,15 @@ export default function AdminLayout({ children }) {
         className="admin-main-content">
         {children}
       </main>
+      <ConfirmModal
+        isOpen={logoutModal}
+        title="Sign Out"
+        message="Are you sure you want to sign out of your account?"
+        confirmLabel="Sign Out"
+        cancelLabel="Stay"
+        onConfirm={confirmLogout}
+        onCancel={() => setLogoutModal(false)}
+      />
     </div>
   );
 }

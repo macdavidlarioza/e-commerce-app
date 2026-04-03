@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
+import ConfirmModal from './ConfirmModal';
 
 export default function Navbar() {
   const { user, logout } = useAuth();
@@ -9,7 +10,10 @@ export default function Navbar() {
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
 
-  const handleLogout = () => {
+  const [logoutModal, setLogoutModal] = useState(false);
+
+  const handleLogout = () => setLogoutModal(true);
+  const confirmLogout = () => {
     logout();
     navigate('/login');
   };
@@ -61,6 +65,11 @@ export default function Navbar() {
                   onMouseEnter={e => e.target.style.color = '#DDDDCC'}
                   onMouseLeave={e => e.target.style.color = '#AAAAAA'}>
                   Profile
+                </Link>
+                <Link to="/orders" style={navLinkStyle}
+                  onMouseEnter={e => e.target.style.color = '#DDDDCC'}
+                  onMouseLeave={e => e.target.style.color = '#AAAAAA'}>
+                  Orders
                 </Link>
                 <Link to="/cart" style={{ ...navLinkStyle, position: 'relative' }}
                   onMouseEnter={e => e.target.style.color = '#DDDDCC'}
@@ -158,6 +167,10 @@ export default function Navbar() {
                 style={{ color: '#AAAAAA', fontSize: '14px', textDecoration: 'none' }}>
                 Profile
               </Link>
+              <Link to="/orders" onClick={() => setMenuOpen(false)}
+                style={{ color: '#AAAAAA', fontSize: '14px', textDecoration: 'none' }}>
+                Orders
+              </Link>
               <Link to="/cart" onClick={() => setMenuOpen(false)}
                 style={{ color: '#AAAAAA', fontSize: '14px', textDecoration: 'none' }}>
                 Cart {cartCount > 0 && `(${cartCount})`}
@@ -171,14 +184,22 @@ export default function Navbar() {
             </Link>
           )}
           <button onClick={handleLogout} style={{
-            background: 'none', border: '1px solid #555',
-            color: '#AAAAAA', padding: '8px', fontSize: '13px',
-            cursor: 'pointer', fontFamily: 'inherit', textAlign: 'left',
-          }}>
-            Logout
-          </button>
+              ...navLinkStyle,
+              border: '1px solid #555555', padding: '6px 14px',
+            }}>
+              Logout
+            </button>
         </div>
       )}
+      <ConfirmModal
+        isOpen={logoutModal}
+        title="Sign Out"
+        message="Are you sure you want to sign out of your account?"
+        confirmLabel="Sign Out"
+        cancelLabel="Stay"
+        onConfirm={confirmLogout}
+        onCancel={() => setLogoutModal(false)}
+      />
     </nav>
   );
 }

@@ -93,26 +93,25 @@ export default function CheckoutPage() {
     setError(null);
 
     try {
-      // 1. Create the order
+      console.log('Step 1: Creating order...');
       const orderRes = await api.post('/orders', {
         cartItemIds: selectedIds,
         addressId: selectedAddressId,
       });
-
       const order = orderRes.data;
+      console.log('Step 1 done. Order ID:', order.id);
 
-      // 2. Create a PayMongo payment intent for this order
-      const intentRes = await api.post('/payments/create-intent', {
+      console.log('Step 2: Creating checkout session...');
+      const checkoutRes = await api.post('/payments/create-checkout', {
         orderId: order.id,
       });
+      console.log('Step 2 done. Checkout URL:', checkoutRes.data.checkoutUrl);
 
-      const { clientKey, paymentIntentId } = intentRes.data;
+      console.log('Step 3: Redirecting...');
+      window.location.href = checkoutRes.data.checkoutUrl;
 
-      // 3. Navigate to payment page, passing the info needed
-      navigate('/checkout/payment', {
-        state: { order, clientKey, paymentIntentId, total },
-      });
     } catch (err) {
+      console.error('Error:', err.response?.data ?? err.message);
       setError(err.response?.data?.message || 'Something went wrong. Please try again.');
       setPlacing(false);
     }

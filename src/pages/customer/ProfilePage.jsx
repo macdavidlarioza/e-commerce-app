@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import Navbar from '../../components/Navbar';
 import api from '../../api/axios';
+import ConfirmModal from '../../components/ConfirmModal';
 
 const inputStyle = {
   width: '100%',
@@ -76,7 +77,11 @@ export default function ProfilePage() {
   // ── Profile state ──
   const [profile, setProfile] = useState(null);
   const [profileForm, setProfileForm] = useState({ firstName: '', lastName: '', email: '' });
-  const [passwordForm, setPasswordForm] = useState({ currentPassword: '', newPassword: '' });
+  const [passwordForm, setPasswordForm] = useState({ 
+    currentPassword: '', 
+    newPassword: '',
+    confirmPassword: '',
+  });
   const [profileMsg, setProfileMsg] = useState(null);
   const [passwordMsg, setPasswordMsg] = useState(null);
   const [profileLoading, setProfileLoading] = useState(false);
@@ -198,10 +203,10 @@ export default function ProfilePage() {
     setAddrMsg(null);
   };
 
-  const handleAddrDelete = async (id) => {
-    if (!window.confirm('Delete this address?')) return;
+  const handleAddrDelete = async () => {
     try {
-      await api.delete(`/addresses/${id}`);
+      await api.delete(`/addresses/${deleteAddrModal.addressId}`);
+      setDeleteAddrModal({ open: false, addressId: null });
       fetchAddresses();
     } catch (err) {
       alert('Failed to delete address.');
@@ -245,6 +250,8 @@ export default function ProfilePage() {
     color: activeTab === tab ? '#323232' : '#9B9B8A',
     transition: 'all 0.2s',
   });
+
+  const [deleteAddrModal, setDeleteAddrModal] = useState({ open: false, addressId: null });
 
   if (!profile) return (
     <div style={{ minHeight: '100svh', backgroundColor: '#DDDDCC' }}>
@@ -349,12 +356,63 @@ export default function ProfilePage() {
                     value={passwordForm.newPassword}
                     onChange={e => setPasswordForm(p => ({ ...p, newPassword: e.target.value }))}
                   />
+                  {/* Password rules */}
+                  {passwordForm.newPassword && (
+                    <div style={{ marginTop: '8px', display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                      {[
+                        { test: passwordForm.newPassword.length >= 8, text: 'At least 8 characters' },
+                        { test: /[A-Z]/.test(passwordForm.newPassword), text: 'At least 1 uppercase letter' },
+                        { test: /[0-9]/.test(passwordForm.newPassword), text: 'At least 1 number' },
+                        { test: /[^A-Za-z0-9]/.test(passwordForm.newPassword), text: 'At least 1 special character' },
+                      ].map((rule, i) => (
+                        <div key={i} style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                          <span style={{ fontSize: '11px', color: rule.test ? '#2A6B3C' : '#8B2020' }}>
+                            {rule.test ? '✓' : '✕'}
+                          </span>
+                          <span style={{ fontSize: '11px', color: rule.test ? '#2A6B3C' : '#8B2020' }}>
+                            {rule.text}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+                <div>
+                  <label style={labelStyle}>Confirm New Password</label>
+                  <input
+                    type="password"
+                    style={inputStyle}
+                    value={passwordForm.confirmPassword}
+                    onChange={e => setPasswordForm(p => ({ ...p, confirmPassword: e.target.value }))}
+                  />
+                  {passwordForm.confirmPassword && (
+                    <p style={{
+                      fontSize: '11px', marginTop: '6px',
+                      color: passwordForm.newPassword === passwordForm.confirmPassword ? '#2A6B3C' : '#8B2020',
+                    }}>
+                      {passwordForm.newPassword === passwordForm.confirmPassword ? '✓ Passwords match' : '✕ Passwords do not match'}
+                    </p>
+                  )}
                 </div>
               </div>
               <button
                 onClick={handlePasswordSave}
-                disabled={passwordLoading}
-                style={{ ...btnPrimary, opacity: passwordLoading ? 0.6 : 1 }}
+                disabled={
+                  passwordLoading ||
+                  !passwordForm.currentPassword ||
+                  !passwordForm.newPassword ||
+                  !passwordForm.confirmPassword ||
+                  passwordForm.newPassword !== passwordForm.confirmPassword ||
+                  passwordForm.newPassword.length < 8 ||
+                  !/[A-Z]/.test(passwordForm.newPassword) ||
+                  !/[0-9]/.test(passwordForm.newPassword) ||
+                  !/[^A-Za-z0-9]/.test(passwordForm.newPassword)
+                }
+                style={{
+                  ...btnPrimary,
+                  opacity: passwordLoading ? 0.6 : 1,
+                  cursor: passwordLoading ? 'not-allowed' : 'pointer',
+                }}
                 onMouseEnter={e => { if (!passwordLoading) e.target.style.backgroundColor = '#1a1a1a'; }}
                 onMouseLeave={e => e.target.style.backgroundColor = '#323232'}
               >
@@ -516,7 +574,7 @@ export default function ProfilePage() {
                         </button>
                       )}
                       <button
-                        onClick={() => handleAddrDelete(addr.id)}
+                        onClick={() => setDeleteAddrModal({ open: true, addressId: addr.id })}
                         style={btnDanger}
                         onMouseEnter={e => e.target.style.backgroundColor = '#8B2020'}
                         onMouseLeave={e => { e.target.style.backgroundColor = 'transparent'; e.target.style.color = '#8B2020'; }}
@@ -531,6 +589,16 @@ export default function ProfilePage() {
           </>
         )}
       </div>
+      <ConfirmModal
+        isOpen={deleteAddrModal.open}
+        title="Delete Address"
+        message="Are you sure you want to delete this address? This cannot be undone."
+        confirmLabel="Delete"
+        cancelLabel="Cancel"
+        danger={true}
+        onConfirm={handleAddrDelete}
+        onCancel={() => setDeleteAddrModal({ open: false, addressId: null })}
+      />
     </div>
   );
 }

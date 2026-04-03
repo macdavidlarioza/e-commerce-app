@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import AdminLayout from '../../components/AdminLayout';
 import api from '../../api/axios';
+import ConfirmModal from '../../components/ConfirmModal';
 
 const inputStyle = {
   flex: 1,
@@ -30,6 +31,7 @@ export default function AdminCategoriesPage() {
   const [newName, setNewName] = useState('');
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState('');
+  const [deleteModal, setDeleteModal] = useState({ open: false, categoryId: null, categoryName: '' });
 
   const fetchCategories = async () => {
     try {
@@ -59,15 +61,15 @@ export default function AdminCategoriesPage() {
     }
   };
 
-  const handleDelete = async (id) => {
-    if (!confirm('Are you sure you want to delete this category?')) return;
-    try {
-      await api.delete(`/categories/${id}`);
-      fetchCategories();
-    } catch (err) {
-      alert('Failed to delete category.');
-    }
-  };
+  const handleDelete = async () => {
+  try {
+    await api.delete(`/categories/${deleteModal.categoryId}`);
+    setDeleteModal({ open: false, categoryId: null, categoryName: '' });
+    fetchCategories();
+  } catch (err) {
+    alert('Failed to delete category.');
+  }
+};
 
   return (
     <AdminLayout>
@@ -141,7 +143,7 @@ export default function AdminCategoriesPage() {
                       <td style={{ padding: '14px 20px', color: '#6B6B5A' }}>{cat.slug}</td>
                       <td style={{ padding: '14px 20px', color: '#6B6B5A' }}>{cat._count?.products ?? 0}</td>
                       <td style={{ padding: '14px 20px', textAlign: 'right' }}>
-                        <button onClick={() => handleDelete(cat.id)}
+                        <button onClick={() => setDeleteModal({ open: true, categoryId: category.id, categoryName: category.name })}
                           style={{ background: 'none', border: 'none', color: '#9B9B8A', fontSize: '13px', cursor: 'pointer', fontFamily: 'inherit' }}
                           onMouseEnter={e => e.target.style.color = '#8B2020'}
                           onMouseLeave={e => e.target.style.color = '#9B9B8A'}
@@ -155,6 +157,16 @@ export default function AdminCategoriesPage() {
           </div>
         </div>
       </div>
+      <ConfirmModal
+        isOpen={deleteModal.open}
+        title="Delete Category"
+        message={`Are you sure you want to delete "${deleteModal.categoryName}"? This cannot be undone.`}
+        confirmLabel="Delete"
+        cancelLabel="Cancel"
+        danger={true}
+        onConfirm={handleDelete}
+        onCancel={() => setDeleteModal({ open: false, categoryId: null, categoryName: '' })}
+      />
     </AdminLayout>
   );
 }

@@ -11,8 +11,11 @@ import AdminCategoriesPage from './pages/admin/AdminCategoriesPage';
 import AdminProductsPage from './pages/admin/AdminProductsPage';
 import ProfilePage from './pages/customer/ProfilePage';
 import CheckoutPage from './pages/customer/CheckoutPage';
-import PaymentPage from './pages/customer/PaymentPage';
 import OrderSuccessPage from './pages/customer/OrderSuccessPage';
+import OrdersPage from './pages/customer/OrdersPage';
+import OrderDetailPage from './pages/customer/OrderDetailPage';
+import AdminOrdersPage from './pages/admin/AdminOrdersPage';
+import VerifyOtpPage from './pages/auth/VerifyOtpPage';
 
 export default function App() {
   const { user } = useAuth();
@@ -43,14 +46,17 @@ export default function App() {
       <Route path="/checkout" element={
         <RequireCustomer><CheckoutPage /></RequireCustomer>
       } />
-      <Route path="/checkout/payment" element={
-        <RequireCustomer><PaymentPage /></RequireCustomer>
-      } />
       <Route path="/order-success" element={
         <RequireCustomer><OrderSuccessPage /></RequireCustomer>
       } />
       <Route path="/profile" element={
         <RequireCustomer><ProfilePage /></RequireCustomer>
+      } />
+      <Route path="/orders" element={
+        <RequireCustomer><OrdersPage /></RequireCustomer>
+      } />
+      <Route path="/orders/:id" element={
+        <RequireCustomer><OrderDetailPage /></RequireCustomer>
       } />
 
       {/* Admin routes */}
@@ -60,12 +66,17 @@ export default function App() {
       <Route path="/admin/categories" element={
         <RequireAdmin><AdminCategoriesPage /></RequireAdmin>
       } />
+      <Route path="/admin/orders" element={
+        <RequireAdmin><AdminOrdersPage /></RequireAdmin>
+      } />
       <Route path="/admin/products" element={
         <RequireAdmin><AdminProductsPage /></RequireAdmin>
       } />
 
       {/* Catch-all — smart redirect based on role */}
       <Route path="*" element={<Navigate to={fallback} replace />} />
+
+      <Route path="/verify-otp" element={<VerifyOtpPage />} />
     </Routes>
   );
 }
