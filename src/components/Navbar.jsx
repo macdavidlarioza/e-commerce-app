@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import ConfirmModal from './ConfirmModal';
+import macbidLogo from '../images/macbid-logo.png';
 
 export default function Navbar() {
   const { user, logout } = useAuth();
@@ -43,10 +44,13 @@ export default function Navbar() {
         justifyContent: 'space-between',
       }}>
         {/* Logo — far left */}
+
         <Link to="/store" style={{
+          display: 'flex', alignItems: 'center', gap: '10px',
           color: '#DDDDCC', fontSize: '18px', fontWeight: '700',
           letterSpacing: '0.08em', textTransform: 'uppercase', textDecoration: 'none',
         }}>
+          <img src={macbidLogo} alt="macbid logo" style={{ height: '28px', width: 'auto' }} />
           macbid
         </Link>
 

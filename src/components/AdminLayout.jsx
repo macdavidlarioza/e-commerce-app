@@ -1,7 +1,9 @@
 import { useState } from 'react';
+import macbidLogo from '../images/macbid-logo.png';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import ConfirmModal from './ConfirmModal';
+
 
 const navItems = [
   { to: '/admin', label: 'Dashboard', exact: true },
@@ -43,9 +45,11 @@ export default function AdminLayout({ children }) {
         borderBottom: '1px solid #444',
       }}>
         <Link to="/admin" style={{
+          display: 'flex', alignItems: 'center', gap: '10px',
           color: '#DDDDCC', fontSize: '18px', fontWeight: '700',
           letterSpacing: '0.1em', textTransform: 'uppercase', textDecoration: 'none',
         }}>
+          <img src={macbidLogo} alt="macbid logo" style={{ height: '26px', width: 'auto' }} />
           macbid
         </Link>
         <p style={{ color: '#666', fontSize: '11px', marginTop: '4px', letterSpacing: '0.04em' }}>
@@ -125,9 +129,11 @@ export default function AdminLayout({ children }) {
         padding: '0 20px', height: '52px',
       }}>
         <Link to="/admin" style={{
-          color: '#DDDDCC', fontSize: '16px', fontWeight: '700',
+          display: 'flex', alignItems: 'center', gap: '10px',
+          color: '#DDDDCC', fontSize: '18px', fontWeight: '700',
           letterSpacing: '0.1em', textTransform: 'uppercase', textDecoration: 'none',
         }}>
+          <img src={macbidLogo} alt="macbid logo" style={{ height: '26px', width: 'auto' }} />
           macbid
         </Link>
         <button

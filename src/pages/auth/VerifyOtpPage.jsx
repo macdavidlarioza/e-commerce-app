@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import api from '../../api/axios';
+import macbidLogo from '../../images/macbid-logo.png';
 
 export default function VerifyOtpPage() {
   const location = useLocation();
@@ -132,12 +133,13 @@ export default function VerifyOtpPage() {
 
         {/* Logo */}
         <div style={{ textAlign: 'center', marginBottom: '40px' }}>
-          <h1 style={{
-            fontSize: '28px', fontWeight: '700', color: '#323232',
-            letterSpacing: '0.12em', textTransform: 'uppercase',
-          }}>
-            macbid
-          </h1>
+          <img src={macbidLogo} alt="macbid logo" style={{ height: '48px', width: 'auto', marginBottom: '8px' }} />
+            <h1 style={{
+              fontSize: '28px', fontWeight: '700', color: '#323232',
+              letterSpacing: '0.12em', textTransform: 'uppercase',
+            }}>
+              macbid
+            </h1>
           <p style={{ fontSize: '11px', color: '#9B9B8A', letterSpacing: '0.08em', marginTop: '4px' }}>
             FASHION & CLOTHING
           </p>

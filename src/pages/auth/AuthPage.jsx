@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import macbidLogo from '../../images/macbid-logo.png';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import api from '../../api/axios';
@@ -94,9 +95,12 @@ const validatePassword = (password) => {
       <div style={{ width: '100%', maxWidth: '400px' }}>
         {/* Store name */}
         <div style={{ textAlign: 'center', marginBottom: '40px' }}>
-          <p style={{ fontSize: '22px', fontWeight: '700', letterSpacing: '0.1em', textTransform: 'uppercase', color: '#323232' }}>
-            macbid
-          </p>
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px' }}>
+            <img src={macbidLogo} alt="macbid logo" style={{ height: '48px', width: 'auto' }} />
+            <p style={{ fontSize: '22px', fontWeight: '700', letterSpacing: '0.1em', textTransform: 'uppercase', color: '#323232', margin: 0 }}>
+              macbid
+            </p>
+          </div>
         </div>
 
         {/* Card */}

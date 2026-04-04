@@ -3,8 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import Navbar from '../../components/Navbar';
 import { useAuth } from '../../context/AuthContext';
 
-const HERO_IMAGE =
-  'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=1800&q=80';
+import HERO_IMAGE from '../../images/macbid-landing-page.jpg';
 
 const pillars = [
   {
